@@ -145,4 +145,56 @@ Q('.seg button').forEach(b=>b.addEventListener('click',()=>{filtro=b.dataset.f;Q
 const abre=()=>{const d=/^#v-/.test(location.hash)&&$(location.hash.slice(1));if(d){d.open=true;d.scrollIntoView()}};
 Q('a[href^="#v-"]').forEach(a=>a.addEventListener('click',e=>{const d=$(a.hash.slice(1));if(d){e.preventDefault();d.open=true;d.scrollIntoView()}}));
 addEventListener('hashchange',abre);put();ver();abre();
-}</script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");navigator.storage?.persist?.()}</script></body></html>
+}</script><style>
+nav,section,header,footer{display:none}body{padding-bottom:76px}
+.on,body.home header,body.home footer{display:block}
+header svg{height:clamp(150px,30vw,260px)}header p{display:none}header .in{padding-block:16px}
+#home{display:none;padding:18px 14px;max-width:640px;margin:auto}body.home #home{display:block}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tiles a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:1;border-radius:20px;color:#fff;text-decoration:none;font-weight:700;font-size:15px;text-align:center;line-height:1.15}
+.tiles i{font:normal 42px/1.1 sans-serif}
+#favs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}#favs a{background:var(--zone);border-radius:22px;padding:9px 14px;font-weight:700;text-decoration:none}
+details.ap{border-top:1px solid var(--line)}details.ap>summary,details.f>summary{cursor:pointer;padding:14px 48px 14px 0;position:relative}
+details.ap>summary{font-weight:700;font-size:20px}details.ap[open]{padding-bottom:12px}
+.star{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:inherit;font-size:26px;cursor:pointer}
+h2 .star{position:static;transform:none;vertical-align:middle}
+#bar{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#bar a{text-align:center;text-decoration:none;font-weight:700;padding:8px 0;font-size:14px}#bar i{display:block;font:normal 24px/1.2 sans-serif}
+</style>
+<script>
+(()=>{
+const Z=[['ver','Visitas','🎡','#c8102e'],['dias','Plan por días','📅','#1d4f7c'],['antes','Antes de ir','🛂','#6950a1'],['descargas','Descargas','📲','#00707a'],['moverse','Moverse','🚇','#a8480c'],['comer','Comer','🍩','#a62b68'],['gasto','Dinero','💷','#1e6b45'],['tareas','Mi lista','✅','#3d4a66'],['ayuda','Ayuda','🆘','#8b1020']];
+const E=id=>document.getElementById(id),el=(t,a={})=>Object.assign(document.createElement(t),a);
+const slug=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const wrap=(nodes,title,zone)=>{const d=el('details',{className:'ap',id:'a-'+zone+'-'+slug(title)}),s=el('summary',{textContent:title});nodes[0].before(d);d.append(s,...nodes)};
+for(const z of ['antes','descargas','moverse','comer','ayuda','ver'])
+  E(z).querySelectorAll('h3').forEach(h=>{if(h.closest('details'))return;const n=[h];let x=h.nextElementSibling;while(x&&x.tagName!='H3'){n.push(x);x=x.nextElementSibling}const t=h.textContent;wrap(n,t,z);h.remove()});
+document.querySelectorAll('#dias .day').forEach(d=>{const h=d.querySelector('h3'),t=h.innerHTML.replace(/<br>/g,': ').replace(/<[^>]+>/g,'');h.remove();wrap([d],t,'dias')});
+const v=E('vuelta'),vh=v.querySelector('h2'),vt=vh.textContent;vh.remove();E('moverse').append(v);v.className='on';v.style.padding='0';wrap([v],vt,'moverse');
+
+const K='londres27fav';let fav=[];try{fav=JSON.parse(localStorage.getItem(K))||[]}catch{}
+const names={},favs=el('div',{id:'favs'});
+const paint=()=>{document.querySelectorAll('.star').forEach(b=>{const on=fav.includes(b.dataset.id);b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on)});
+  favs.replaceChildren(...fav.filter(i=>names[i]).map(i=>el('a',{href:'#'+i,textContent:'★ '+names[i]})));
+  if(!favs.children.length)favs.append(el('p',{className:'s',textContent:'Toca ☆ en cualquier apartado y aparecerá aquí.'}))};
+const star=(host,id,name)=>{names[id]=name;const b=el('button',{type:'button',className:'star'});b.dataset.id=id;b.setAttribute('aria-label','Favorito: '+name);
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();fav=fav.includes(id)?fav.filter(x=>x!=id):[...fav,id];try{localStorage.setItem(K,JSON.stringify(fav))}catch{}paint()};host.append(b)};
+document.querySelectorAll('details.ap,details.f').forEach(d=>{const s=d.querySelector('summary');star(s,d.id,(s.querySelector('b')||s).textContent)});
+Z.forEach(([id,n])=>star(E(id).querySelector('h2'),id,n));
+
+const tiles=el('div',{className:'tiles'});
+Z.forEach(([id,n,i,c])=>{const a=el('a',{href:'#'+id});a.style.background=c;a.append(el('i',{textContent:i}),n);tiles.append(a)});
+const home=el('main',{id:'home'});home.append(favs,tiles);document.querySelector('header').after(home);
+const bar=el('div',{id:'bar'});bar.innerHTML='<a href="#inicio"><i>🏠</i>Inicio</a><a href="#tareas"><i>✅</i>Mi lista</a><a href="#ayuda"><i>🆘</i>Ayuda</a>';document.body.append(bar);
+paint();
+const go=()=>{const t=E(location.hash.slice(1)),sec=t&&Z.map(z=>E(z[0])).find(s=>s.contains(t));
+  Z.forEach(([id])=>E(id).classList.toggle('on',E(id)===sec));document.body.classList.toggle('home',!sec);
+  if(!sec){scrollTo(0,0);return}
+  for(let d=t.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
+  t===sec?scrollTo(0,0):t.scrollIntoView()};
+addEventListener('hashchange',go);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash)go()});
+go();
+})();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");navigator.storage?.persist?.()}</script></body></html>
