@@ -8,6 +8,9 @@ for b in re.findall(r'/\* latin \*/\s*(@font-face \{.*?\})',css,re.S):
     F+=b.replace(u,'data:font/woff2;base64,'+base64.b64encode(g(u)).decode())
 from v import FICHAS,LISTA
 h=open('src.html').read().replace('<!--FICHAS-->',FICHAS).replace('<!--LISTA-->',LISTA).replace('/*FONTS*/',F)
+from datetime import datetime;from zoneinfo import ZoneInfo
+V=datetime.now(ZoneInfo('Europe/Madrid')).strftime('%d/%m %H:%M')
+h=h.replace('</body>','<div id="version" style="position:fixed;z-index:7;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;font:700 11px sans-serif;background:#14213d;color:#fff;border-radius:8px;padding:3px 7px;pointer-events:none">v '+V+'</div></body>')
 o='../';os.makedirs(o+'publicar',exist_ok=True)
 open(o+'guia-londres.html','w').write(h.replace('<!--PWA-->\n',''))
 p=h.replace('<!--PWA-->','<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#c8102e">').replace('</body>','<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");navigator.storage?.persist?.()}</script></body>')
